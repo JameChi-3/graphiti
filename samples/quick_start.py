@@ -19,7 +19,7 @@ import json
 import logging
 import os
 from datetime import datetime, timezone
-from logging import INFO
+from logging import INFO, WARNING, DEBUG
 
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
@@ -42,10 +42,13 @@ from graphiti_core.nodes import EpisodeType
 
 # Configure logging
 logging.basicConfig(
-    level=INFO,
+    level=WARNING,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     datefmt='%Y-%m-%d %H:%M:%S',
 )
+logging.getLogger('graphiti_core').setLevel(DEBUG)
+logging.getLogger(__name__).setLevel(DEBUG)
+
 logger = logging.getLogger(__name__)
 
 load_dotenv()
@@ -56,7 +59,7 @@ neo4j_uri = os.environ.get('NEO4J_URI', 'bolt://localhost:7687')
 neo4j_user = os.environ.get('NEO4J_USER', 'neo4j')
 neo4j_password = os.environ.get('NEO4J_PASSWORD', 'testpass')
 
-print(f"{neo4j_uri=}, {neo4j_user=}, {neo4j_password=}")
+print(f'{neo4j_uri=}, {neo4j_user=}, {neo4j_password=}')
 
 # Azure OpenAI connection parameters
 azure_endpoint = os.environ.get('OPENAI_ENDPOINT')
@@ -97,13 +100,7 @@ def create_graphiti_client():
         neo4j_password,
         llm_client=OpenAIGenericClient(config=llm_config),
         embedder=OpenAIEmbedder(config=embed_config),
-        cross_encoder=OpenAIRerankerClient(
-            config=LLMConfig(
-                api_key='<your-api-key>',
-                model='<your-small-model>',  # Use smaller model for reranking
-                base_url='<your-base-url>',
-            )
-        ),
+        cross_encoder=OpenAIRerankerClient(config=reranker_config),
     )
 
     return graphiti

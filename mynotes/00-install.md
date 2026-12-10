@@ -22,4 +22,13 @@ docker compose build \
 docker compose up graph
 ```
 
-## 这里的程序情况
+## 准备 embedding 和 reranker 模型
+
+### embedding 
+
+使用 ollama
+
+
+### reranker
+
+使用 llama-server
